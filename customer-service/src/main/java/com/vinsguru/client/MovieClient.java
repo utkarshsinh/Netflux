@@ -14,10 +14,19 @@ import java.util.List;
 public class MovieClient {
 
     private static final Logger log = LoggerFactory.getLogger(MovieClient.class);
+    private static final ParameterizedTypeReference<List<MovieDto>> MOVIE_LIST =
+            new ParameterizedTypeReference<>() {};
     private final RestClient client;
 
     public MovieClient(RestClient client) {
         this.client = client;
+    }
+
+    public List<MovieDto> getAllMovies() {
+        return this.client.get()
+                          .uri("/api/movies")
+                          .retrieve()
+                          .body(MOVIE_LIST);
     }
 
     public List<MovieDto> getMovies(Genre genre) {
@@ -25,8 +34,7 @@ public class MovieClient {
         var list = this.client.get()
                               .uri("/api/movies/{genre}", genre)
                               .retrieve()
-                              .body(new ParameterizedTypeReference<List<MovieDto>>() {
-                              });
+                              .body(MOVIE_LIST);
         log.info("received movies: {}", list);
         return list;
     }
